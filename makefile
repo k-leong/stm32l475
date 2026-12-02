@@ -58,7 +58,7 @@ $(BUILD)/%.o: %.s
 	$(CC) $(ASFLAGS) -c $< -o $@
 
 flash: $(BUILD)/$(TARGET).elf
-	openocd -f board/st_b-l475e-iot01a1.cfg \
+	openocd -f interface/stlink.cfg -f target/stm32l4x.cfg \
 	        -c "program $< verify reset exit"
 
 clean:
