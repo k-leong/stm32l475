@@ -1,3 +1,5 @@
+#pragma once
+
 #ifndef RCC_HPP
 #define RCC_HPP
 

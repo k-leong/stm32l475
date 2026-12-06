@@ -1,9 +1,13 @@
 TARGET   := firmware
 BUILD    := build
+TIDY	 := clang-tidy
 
 # Sources in the project root
 CSRCS    := system_stm32l4xx.c
 CXXSRCS  := $(notdir $(wildcard src/*.cpp drivers/src/*.cpp))
+CXX_SOURCES := \
+	src/main.cpp \
+	$(wildcard drivers/src/*.cpp)
 ASMS     := startup_stm32l475vgtx.s
 LDSCRIPT := linker/STM32L475VGTX_FLASH.ld
 
@@ -61,12 +65,15 @@ flash: $(BUILD)/$(TARGET).elf
 	openocd -f interface/stlink.cfg -f target/stm32l4x.cfg \
 	        -c "program $< verify reset exit"
 
+tidy:
+	$(TIDY) -p . --extra-arg=--target=arm-none-eabi $(CXX_SOURCES)
+
 clean:
 	rm -rf $(BUILD)
 
 -include $(OBJS:.o=.d)
 
-.PHONY: all build flash clean
+.PHONY: all build flash clean tidy
 
 .DELETE_ON_ERROR:
 

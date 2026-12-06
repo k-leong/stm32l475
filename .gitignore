@@ -1,1 +1,11 @@
+# ignore build artifacts
 build/
+*.elf
+*.bin
+*.map
+*.hex
+*.o
+*.d
+
+# ignore clang-tidy output
+compile_commands.json
