@@ -3,18 +3,18 @@
 #include "stm32l475xx.h"
 
 namespace {
-  constexpr uint8_t MODE_BITS = 2; // Each pin has 2 bits for mode
-  constexpr uint8_t OUTPUT_TYPE_BITS = 1; // Each pin has 1 bit for output type
-  constexpr uint8_t OUTPUT_SPEED_BITS = 2; // Each pin has 2 bits for output speed
-  constexpr uint8_t PULL_BITS = 2; // Each pin has 2 bits for pull-up/pull-down
-  constexpr uint8_t ALTERNATE_FUNCTION_BITS = 4; // Each pin has 4 bits for alternate function
+  constexpr uint8_t modeBits = 2; // Each pin has 2 bits for mode
+  constexpr uint8_t outputTypeBits = 1; // Each pin has 1 bit for output type
+  constexpr uint8_t outputSpeedBits = 2; // Each pin has 2 bits for output speed
+  constexpr uint8_t pullBits = 2; // Each pin has 2 bits for pull-up/pull-down
+  constexpr uint8_t alternateFunctionBits = 4; // Each pin has 4 bits for alternate function
 
-  constexpr uint32_t FIELD_MASK(uint8_t width) {
+  constexpr uint32_t fieldMask(uint8_t width) {
     return (1U << width) - 1U;
   }
 }
 
-class gpio {
+class Gpio {
   public:
     enum class Mode : uint8_t {
       input = 0,
@@ -51,7 +51,7 @@ class gpio {
       off = 0,
       on = 1
     };
-    explicit gpio(GPIO_TypeDef* port, uint8_t pin);
+    explicit Gpio(GPIO_TypeDef* port, uint8_t pin);
     void init(Mode mode = Mode::input, 
       OutputType outputType = OutputType::push_pull, 
       OutputSpeed outputSpeed = OutputSpeed::low, 

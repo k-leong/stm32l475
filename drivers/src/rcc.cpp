@@ -24,7 +24,7 @@ namespace {
   void selectSystemClock() {
     RCC->CFGR &= ~RCC_CFGR_SW_Msk; // clear system clock switch bits
     RCC->CFGR |= RCC_CFGR_SW_MSI; // select MSI as system clock
-    while ((RCC->CFGR & RCC_CFGR_SWS_Msk) != RCC_CFGR_SWS_MSI); // wait for MSI to be system clock
+    while ((RCC->CFGR & RCC_CFGR_SWS_Msk) != RCC_CFGR_SWS_MSI){}; // wait for MSI to be system clock
   }
 }
 
@@ -34,5 +34,11 @@ namespace rcc {
     enableMSI();
     configurePrescalers();
     selectSystemClock();
+  }
+  uint32_t getSystemClockFrequency() {
+    return 4000000; // MSI is set to 4 MHz
+  }
+  uint32_t getPeripheralClockFrequency(Peripheral peripheral) {
+    return 0;
   }
 }

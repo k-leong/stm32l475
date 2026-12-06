@@ -1,13 +1,16 @@
 TARGET   := firmware
 BUILD    := build
 TIDY	 := clang-tidy
+FORMAT	 := clang-format
 
 # Sources in the project root
 CSRCS    := system_stm32l4xx.c
 CXXSRCS  := $(notdir $(wildcard src/*.cpp drivers/src/*.cpp))
 CXX_SOURCES := \
-	src/main.cpp \
-	$(wildcard drivers/src/*.cpp)
+			src/main.cpp \
+			$(wildcard drivers/src/*.c drivers/src/*.cpp)
+FORMAT_SRCS := $(CXX_SOURCES) \
+			$(wildcard drivers/inc/*.h drivers/inc/*.hpp)
 ASMS     := startup_stm32l475vgtx.s
 LDSCRIPT := linker/STM32L475VGTX_FLASH.ld
 
@@ -68,12 +71,20 @@ flash: $(BUILD)/$(TARGET).elf
 tidy:
 	$(TIDY) -p . --extra-arg=--target=arm-none-eabi $(CXX_SOURCES)
 
+# Actually format files
+format:
+	$(FORMAT) -i $(FORMAT_SRCS)
+
+# Dry run: check formatting without modifying files
+format-check:
+	$(FORMAT) --dry-run --Werror $(FORMAT_SRCS)
+
 clean:
 	rm -rf $(BUILD)
 
 -include $(OBJS:.o=.d)
 
-.PHONY: all build flash clean tidy
+.PHONY: all build flash clean tidy format format-check
 
 .DELETE_ON_ERROR:
 
