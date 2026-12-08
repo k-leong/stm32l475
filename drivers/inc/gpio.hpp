@@ -63,8 +63,8 @@ class Gpio {
     void toggleState();
     void setAnalogSwitch(AnalogSwitch analogSwitch);
   private:
-    GPIO_TypeDef* const port;
-    const uint8_t pin;
+    GPIO_TypeDef* const m_port;
+    const uint8_t m_pin;
 
     void setMode(Mode mode);
     void setOutputType(OutputType outputType);
