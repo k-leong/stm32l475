@@ -1,5 +1,5 @@
 ---
-BasedOnStyle: LLVM
+BasedOnStyle: Google
 
 # General
 Language: Cpp
@@ -45,5 +45,4 @@ AlignOperands: Align
 ReflowComments: true
 
 # Other
-InsertBraces: false
 ...

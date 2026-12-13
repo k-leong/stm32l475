@@ -17,9 +17,9 @@ void Uart::init(std::uint32_t baud) {
   USART1->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE;
 }
 
-void Uart::putChar(char c) {
+void Uart::putChar(char character) {
   while (!(USART1->ISR & USART_ISR_TXE)) {}
-  USART1->TDR = static_cast<std::uint8_t>(c);
+  USART1->TDR = static_cast<std::uint8_t>(character);
 }
 
 char Uart::getChar() {
@@ -33,10 +33,10 @@ char Uart::getChar() {
   }
 }
 
-void Uart::print(const char* s) {
-  while (*s) {
-    if (*s == '\n') putChar('\r');
-    putChar(*s++);
+void Uart::print(const char* str) {
+  while (*str) {
+    if (*str == '\n') putChar('\r');
+    putChar(*str++);
   }
 }
 

@@ -40,6 +40,15 @@ LDFLAGS  := $(CPU) -T$(LDSCRIPT) --specs=nano.specs --specs=nosys.specs \
 
 OBJS := $(addprefix $(BUILD)/,$(CSRCS:.c=.o) $(CXXSRCS:.cpp=.o) $(ASMS:.s=.o))
 
+# Ask GCC where its system headers are ($1 = c or c++)
+gcc_isystem = $(shell $(CXX) $(CPU) -E -x $1 - -v </dev/null 2>&1 | \
+    sed -n '/include <\.\.\.>/,/End of search/p' | sed '1d;$$d;s/^ */-isystem /')
+
+# -isystem for CMSIS keeps vendor warnings out of the results
+TIDY_FLAGS = --target=arm-none-eabi $(CPU) -DSTM32L475xx \
+             -I. -Idrivers/inc \
+             -isystem CMSIS/core -isystem CMSIS/device/Include
+
 build: all
 
 all: $(BUILD)/$(TARGET).elf $(BUILD)/$(TARGET).bin
@@ -69,7 +78,10 @@ flash: $(BUILD)/$(TARGET).elf
 	        -c "program $< verify reset exit"
 
 tidy:
-	$(TIDY) -p . --extra-arg=--target=arm-none-eabi $(CXX_SOURCES)
+	$(TIDY) $(filter %.cpp,$(CXX_SOURCES)) -- -x c++ -std=c++17 \
+	    -fno-exceptions -fno-rtti $(TIDY_FLAGS) $(call gcc_isystem,c++)
+	$(if $(filter %.c,$(CXX_SOURCES)),$(TIDY) $(filter %.c,$(CXX_SOURCES)) -- \
+	    -x c $(TIDY_FLAGS) $(call gcc_isystem,c))
 
 # Actually format files
 format:
