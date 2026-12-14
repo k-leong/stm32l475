@@ -1,9 +1,13 @@
 #include "uart.hpp"
 
-Uart::Uart(GPIO_TypeDef* port, Pins pins, Gpio::AlternateFunction alternateFunction)
-    : m_port(port), m_txPin(pins.tx), m_rxPin(pins.rx), m_alternateFunction(alternateFunction) {}
+Uart::Uart(USART_TypeDef *usart, Pins pins): m_usart(usart), m_pins(pins) {}
 
 void Uart::init(std::uint32_t baud) {
+  if(!isValidPinMapping(m_pins)) {
+    // Invalid pin mapping for this UART instance
+    return;
+  }
+
   RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
   RCC->APB2ENR |= RCC_APB2ENR_USART1EN;
 
@@ -40,3 +44,6 @@ void Uart::print(const char* str) {
   }
 }
 
+bool Uart::isValidPinMapping(Pins pins) const {
+  return PinMapping::supports(static_cast<PinMapping::Port>(pins.tx.port - GPIOA), pins.tx.pinNumber, static_cast<std::uint8_t>(pins.tx.alternateFunction), PinMapping::Signal::USART1_TX) && PinMapping::supports(static_cast<PinMapping::Port>(pins.rx.port - GPIOA), pins.rx.pinNumber, static_cast<std::uint8_t>(pins.rx.alternateFunction), PinMapping::Signal::USART1_RX);
+}
