@@ -36,9 +36,81 @@ namespace rcc {
     selectSystemClock();
   }
   uint32_t getSystemClockFrequency() {
-    return 4000000; // MSI is set to 4 MHz
+    SystemCoreClockUpdate();
+    return SystemCoreClock; // return the system clock frequency
   }
   uint32_t getPeripheralClockFrequency(Peripheral peripheral) {
     return 0;
+  }
+  void enablePeripheralClock(Peripheral peripheral) {
+    switch (peripheral) {
+      case Peripheral::gpioA:
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+        break;
+      case Peripheral::gpioB:
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
+        break;
+      case Peripheral::gpioC:
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
+        break;
+      case Peripheral::gpioD:
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIODEN;
+        break;
+      case Peripheral::gpioE:
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOEEN;
+        break;
+      case Peripheral::gpioH:
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOHEN;
+        break;
+      case Peripheral::usart1:
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
+        RCC->APB2ENR |= RCC_APB2ENR_USART1EN;
+        break;
+      case Peripheral::usart2:
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIODEN;
+        RCC->APB1ENR1 |= RCC_APB1ENR1_USART2EN;
+        break;
+      case Peripheral::usart3:
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
+        RCC->AHB2ENR |= RCC_AHB2ENR_GPIODEN;
+        RCC->APB1ENR1 |= RCC_APB1ENR1_USART3EN;
+        break;
+    }
+  }
+
+  void disablePeripheralClock(Peripheral peripheral) {
+    switch (peripheral) {
+      case Peripheral::gpioA:
+        RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOAEN;
+        break;
+      case Peripheral::gpioB:
+        RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOBEN;
+        break;
+      case Peripheral::gpioC:
+        RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOCEN;
+        break;
+      case Peripheral::gpioD:
+        RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIODEN;
+        break;
+      case Peripheral::gpioE:
+        RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOEEN;
+        break;
+      case Peripheral::gpioH:
+        RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOHEN;
+        break;
+      case Peripheral::usart1:
+        RCC->APB2ENR &= ~RCC_APB2ENR_USART1EN;
+        break;
+      case Peripheral::usart2:
+        RCC->APB1ENR1 &= ~RCC_APB1ENR1_USART2EN;
+        break;
+      case Peripheral::usart3:
+        RCC->APB1ENR1 &= ~RCC_APB1ENR1_USART3EN;
+        break;
+    }
   }
 }

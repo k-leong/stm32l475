@@ -45,5 +45,5 @@ void Uart::print(const char* str) {
 }
 
 bool Uart::isValidPinMapping(Pins pins) const {
-  return PinMapping::supports(static_cast<PinMapping::Port>(pins.tx.port - GPIOA), pins.tx.pinNumber, static_cast<std::uint8_t>(pins.tx.alternateFunction), PinMapping::Signal::USART1_TX) && PinMapping::supports(static_cast<PinMapping::Port>(pins.rx.port - GPIOA), pins.rx.pinNumber, static_cast<std::uint8_t>(pins.rx.alternateFunction), PinMapping::Signal::USART1_RX);
+  return pin_mapping::supports(static_cast<pin_mapping::Port>(pins.tx.port - GPIOA), pins.tx.pinNumber, static_cast<std::uint8_t>(pins.tx.alternateFunction), pin_mapping::Signal::USART1_TX) && pin_mapping::supports(static_cast<pin_mapping::Port>(pins.rx.port - GPIOA), pins.rx.pinNumber, static_cast<std::uint8_t>(pins.rx.alternateFunction), pin_mapping::Signal::USART1_RX);
 }

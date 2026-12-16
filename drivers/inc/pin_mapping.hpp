@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <algorithm>
 #include <cstdint>
 
 // STM32L475VG alternate-function pin map (communication peripherals).
@@ -9,7 +10,7 @@
 // Signal identifies the peripheral signal available on the pin. The AF value
 // is the value to write into the corresponding GPIOx_AFR field.
 
-namespace PinMapping {
+namespace pin_mapping {
 
 enum class Port : std::uint8_t { A, B, C, D, E, H };
 
@@ -210,26 +211,26 @@ inline constexpr std::array<Entry, 103> entries = {
 
 // Returns true when this exact port/pin/AF/signal combination appears above.
 [[nodiscard]] constexpr bool supports(Port port, std::uint8_t pin,
-                                      std::uint8_t af, Signal signal) noexcept {
-  for (const auto &entry : entries) {
-    if (entry.port == port && entry.pin == pin && entry.af == af &&
-        entry.signal == signal) {
-      return true;
-    }
-  }
-  return false;
+                                      std::uint8_t altfunc, Signal signal) noexcept {
+  return std::any_of(entries.begin(), entries.end(),
+                   [=](const auto& entry) {
+                       return entry.port == port &&
+                              entry.pin == pin &&
+                              entry.af == altfunc &&
+                              entry.signal == signal;
+                   });
 }
 
 // Returns true when the pin/AF combination appears in this communication
 // peripheral subset, regardless of which signal is selected.
 [[nodiscard]] constexpr bool supportsPinAf(Port port, std::uint8_t pin,
-                                           std::uint8_t af) noexcept {
-  for (const auto &entry : entries) {
-    if (entry.port == port && entry.pin == pin && entry.af == af) {
-      return true;
-    }
-  }
-  return false;
+                                           std::uint8_t altfunc) noexcept {
+  return std::any_of(entries.begin(), entries.end(),
+                      [=](const auto& entry) {
+                          return entry.port == port &&
+                                entry.pin == pin &&
+                                entry.af == altfunc;
+                      });
 }
 
 } // namespace PinMapping

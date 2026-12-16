@@ -10,6 +10,8 @@ enum class Peripheral {
   gpioA,
   gpioB,
   gpioC,
+  gpioD,
+  gpioE,
   gpioH,
   usart1,
   usart2,
@@ -24,6 +26,8 @@ enum class Peripheral {
 void init();
 uint32_t getSystemClockFrequency();
 uint32_t getPeripheralClockFrequency(Peripheral peripheral);
+void enablePeripheralClock(Peripheral peripheral);
+void disablePeripheralClock(Peripheral peripheral);
 } // namespace rcc
 
 #endif // RCC_HPP
