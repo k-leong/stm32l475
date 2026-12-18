@@ -43,6 +43,7 @@ namespace rcc {
     return 0;
   }
   void enablePeripheralClock(Peripheral peripheral) {
+    // Enable the peripheral clock
     switch (peripheral) {
       case Peripheral::gpioA:
         RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
@@ -83,33 +84,43 @@ namespace rcc {
   }
 
   void disablePeripheralClock(Peripheral peripheral) {
+    // Disable the peripheral clock and reset the peripheral
     switch (peripheral) {
       case Peripheral::gpioA:
         RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOAEN;
+        RCC->AHB2RSTR |= RCC_AHB2RSTR_GPIOARST;
         break;
       case Peripheral::gpioB:
         RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOBEN;
+        RCC->AHB2RSTR |= RCC_AHB2RSTR_GPIOBRST;
         break;
       case Peripheral::gpioC:
         RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOCEN;
+        RCC->AHB2RSTR |= RCC_AHB2RSTR_GPIOCRST;
         break;
       case Peripheral::gpioD:
         RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIODEN;
+        RCC->AHB2RSTR |= RCC_AHB2RSTR_GPIODRST;
         break;
       case Peripheral::gpioE:
         RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOEEN;
+        RCC->AHB2RSTR |= RCC_AHB2RSTR_GPIOERST;
         break;
       case Peripheral::gpioH:
         RCC->AHB2ENR &= ~RCC_AHB2ENR_GPIOHEN;
+        RCC->AHB2RSTR |= RCC_AHB2RSTR_GPIOHRST;
         break;
       case Peripheral::usart1:
         RCC->APB2ENR &= ~RCC_APB2ENR_USART1EN;
+        RCC->APB2RSTR |= RCC_APB2RSTR_USART1RST;
         break;
       case Peripheral::usart2:
         RCC->APB1ENR1 &= ~RCC_APB1ENR1_USART2EN;
+        RCC->APB1RSTR1 |= RCC_APB1RSTR1_USART2RST;
         break;
       case Peripheral::usart3:
         RCC->APB1ENR1 &= ~RCC_APB1ENR1_USART3EN;
+        RCC->APB1RSTR1 |= RCC_APB1RSTR1_USART3RST;
         break;
     }
   }

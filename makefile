@@ -11,6 +11,8 @@ CXX_SOURCES := \
 			$(wildcard drivers/src/*.c drivers/src/*.cpp)
 FORMAT_SRCS := $(CXX_SOURCES) \
 			$(wildcard drivers/inc/*.h drivers/inc/*.hpp)
+TEST_DIRS := $(wildcard tests/*)
+TEST_BIN := $(addprefix $(BUILD)/,$(notdir $(TEST_DIRS)))
 ASMS     := startup_stm32l475vgtx.s
 LDSCRIPT := linker/STM32L475VGTX_FLASH.ld
 
@@ -91,12 +93,15 @@ format:
 format-check:
 	$(FORMAT) --dry-run --Werror $(FORMAT_SRCS)
 
+test: $(TEST_BIN)
+	@echo "Running tests..."
+
 clean:
 	rm -rf $(BUILD)
 
 -include $(OBJS:.o=.d)
 
-.PHONY: all build flash clean tidy format format-check
+.PHONY: all build flash clean tidy format format-check test
 
 .DELETE_ON_ERROR:
 
