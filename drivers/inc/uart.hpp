@@ -2,6 +2,7 @@
 
 #include "gpio.hpp"
 #include "pin_mapping.hpp"
+#include "rcc.hpp"
 #include "stm32l475xx.h"
 #include <cstddef>
 #include <cstdint>

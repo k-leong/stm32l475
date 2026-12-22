@@ -124,4 +124,14 @@ namespace rcc {
       break;
     }
   }
+
+  void rcc::enablePeripheralClock(USART_TypeDef* usart) {
+    if (usart == USART1) {
+        enablePeripheralClock(Peripheral::usart1);
+    } else if (usart == USART2) {
+        enablePeripheralClock(Peripheral::usart2);
+    } else if (usart == USART3) {
+        enablePeripheralClock(Peripheral::usart3);
+    }
+  }
 } // namespace rcc

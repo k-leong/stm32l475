@@ -7,9 +7,9 @@ void Uart::init(std::uint32_t baud) {
     // Invalid pin mapping for this UART instance
     return;
   }
-
-  RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
-  RCC->APB2ENR |= RCC_APB2ENR_USART1EN;
+  rcc::enablePeripheralClock(m_usart);
+  // RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
+  // RCC->APB2ENR |= RCC_APB2ENR_USART1EN;
 
   // PB6 and PB7: alternate function mode, AF7 (USART1)
   GPIOB->MODER &= ~((3U << (6 * 2)) | (3U << (7 * 2)));
