@@ -1,34 +1,34 @@
 #pragma once
 
 #include "gpio.hpp"
-#include "stm32l475xx.h"
 #include "pin_mapping.hpp"
+#include "stm32l475xx.h"
 #include <cstddef>
 #include <cstdint>
 
 #define UART_BAUDRATE 115200
 
 class Uart {
-public:
-  struct Pin {
-    GPIO_TypeDef *port;
-    uint8_t pinNumber;
-    Gpio::AlternateFunction alternateFunction;
-  };
-  struct Pins {
-    Pin tx;
-    Pin rx;
-  };
-  Uart(USART_TypeDef *usart, Pins pins);
-  void init(std::uint32_t baud = UART_BAUDRATE);
-  static void putChar(char character);
-  static char getChar();
-  static void print(const char *str);
-  bool rxAvailable() const;
-  void write(const char *data, size_t length);
+  public:
+    struct Pin {
+        GPIO_TypeDef *port;
+        uint8_t pinNumber;
+        Gpio::AlternateFunction alternateFunction;
+    };
+    struct Pins {
+        Pin tx;
+        Pin rx;
+    };
+    Uart(USART_TypeDef *usart, Pins pins);
+    void init(std::uint32_t baud = UART_BAUDRATE);
+    static void putChar(char character);
+    static char getChar();
+    static void print(const char *str);
+    bool rxAvailable() const;
+    void write(const char *data, size_t length);
 
-private:
-  USART_TypeDef *m_usart;
-  Pins m_pins;
-  bool isValidPinMapping(Pins pins) const;
+  private:
+    USART_TypeDef *m_usart;
+    Pins m_pins;
+    bool isValidPinMapping(Pins pins) const;
 };

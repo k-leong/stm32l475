@@ -1,21 +1,21 @@
-#include <cstdint>
-#include "stm32l475xx.h"
-#include "gpio.hpp"
-#include "uart.hpp"
 #include "alternate_function.hpp"
+#include "gpio.hpp"
+#include "stm32l475xx.h"
+#include "uart.hpp"
+#include <cstdint>
 
 // Reads digits until Enter, echoing as the user types. Non-digits are ignored.
 static std::uint32_t readNumber() {
   std::uint32_t value = 0;
-  bool gotDigit = false;
+  bool gotDigit       = false;
 
   for (;;) {
     const char c = Uart::getChar();
 
     if (c == '\r' || c == '\n') {
       if (gotDigit) {
-          Uart::print("\n");
-          return value;
+        Uart::print("\n");
+        return value;
       }
       continue;
     }
@@ -23,7 +23,7 @@ static std::uint32_t readNumber() {
       Uart::putChar(c);
       gotDigit = true;
       if (value < 1000) {
-          value = value * 10 + static_cast<std::uint32_t>(c - '0');
+        value = value * 10 + static_cast<std::uint32_t>(c - '0');
       }
     }
   }
@@ -34,12 +34,8 @@ int main() {
   Uart uart(GPIOB, {6, 7}, af::usart1);
   uart.init();
 
-  led.init(
-    Gpio::Mode::output,
-    Gpio::OutputType::push_pull,
-    Gpio::OutputSpeed::low,
-    Gpio::Pull::none
-  );
+  led.init(Gpio::Mode::output, Gpio::OutputType::push_pull,
+           Gpio::OutputSpeed::low, Gpio::Pull::none);
 
   while (1) {
     uart.print("Press 1 to turn on LED. Press 2 to turn off LED.\n");
@@ -56,7 +52,7 @@ int main() {
 
     // Temporary software delay
     for (volatile uint32_t i = 0; i < 500000; ++i) {
-        // Wait
+      // Wait
     }
   }
 }
