@@ -31,7 +31,7 @@ namespace {
 } // namespace
 
 namespace rcc {
-  void init() {
+  void initMSI() {
     configureMSI();
     enableMSI();
     configurePrescalers();
@@ -42,7 +42,7 @@ namespace rcc {
     return SystemCoreClock; // return the system clock frequency
   }
   uint32_t getPeripheralClockFrequency(Peripheral peripheral) { return 0; }
-  void enablePeripheralClock(Peripheral peripheral) {
+  bool enablePeripheralClock(Peripheral peripheral) {
     // Enable the peripheral clock
     switch (peripheral) {
     case Peripheral::gpioA:
@@ -80,10 +80,13 @@ namespace rcc {
       RCC->AHB2ENR |= RCC_AHB2ENR_GPIODEN;
       RCC->APB1ENR1 |= RCC_APB1ENR1_USART3EN;
       break;
+    default:
+      return false;
     }
+    return true;
   }
 
-  void disablePeripheralClock(Peripheral peripheral) {
+  bool disablePeripheralClock(Peripheral peripheral) {
     // Disable the peripheral clock and reset the peripheral
     switch (peripheral) {
     case Peripheral::gpioA:
@@ -123,15 +126,28 @@ namespace rcc {
       RCC->APB1RSTR1 |= RCC_APB1RSTR1_USART3RST;
       break;
     }
+    return true;
   }
 
-  void rcc::enablePeripheralClock(USART_TypeDef* usart) {
+  bool rcc::enablePeripheralClock(USART_TypeDef *usart) {
     if (usart == USART1) {
-        enablePeripheralClock(Peripheral::usart1);
+      return enablePeripheralClock(Peripheral::usart1);
     } else if (usart == USART2) {
-        enablePeripheralClock(Peripheral::usart2);
+      return enablePeripheralClock(Peripheral::usart2);
     } else if (usart == USART3) {
-        enablePeripheralClock(Peripheral::usart3);
+      return enablePeripheralClock(Peripheral::usart3);
     }
+    return false;
+  }
+
+  bool rcc::enablePeripheralClock(I2C_TypeDef *i2c) {
+    if (i2c == I2C1) {
+      return enablePeripheralClock(Peripheral::i2c1);
+    } else if (i2c == I2C2) {
+      return enablePeripheralClock(Peripheral::i2c2);
+    } else if (i2c == I2C3) {
+      return enablePeripheralClock(Peripheral::i2c3);
+    }
+    return false;
   }
 } // namespace rcc

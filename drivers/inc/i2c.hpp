@@ -5,5 +5,6 @@
 class I2c {
   public:
     I2c();
+
   private:
 };

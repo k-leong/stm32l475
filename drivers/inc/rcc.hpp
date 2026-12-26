@@ -23,12 +23,13 @@ namespace rcc {
     spi2,
     spi3,
   };
-  void init();
+  void initMSI();
   uint32_t getSystemClockFrequency();
   uint32_t getPeripheralClockFrequency(Peripheral peripheral);
-  void enablePeripheralClock(Peripheral peripheral);
-  void enablePeripheralClock(USART_TypeDef* usart);
-  void disablePeripheralClock(Peripheral peripheral);
+  bool enablePeripheralClock(Peripheral peripheral);
+  bool enablePeripheralClock(USART_TypeDef *usart);
+  bool enablePeripheralClock(I2C_TypeDef *i2c);
+  bool disablePeripheralClock(Peripheral peripheral);
 } // namespace rcc
 
 #endif // RCC_HPP
