@@ -2,6 +2,7 @@ TARGET   := firmware
 BUILD    := build
 TIDY	 := clang-tidy
 FORMAT	 := clang-format
+VALID_TESTS = $(patsubst $(TEST_DIR)/test_%.cpp,%,$(TEST_SRC))
 
 # Sources in the project root
 CSRCS    := system_stm32l4xx.c
@@ -10,11 +11,18 @@ CXX_SOURCES := \
 			src/main.cpp \
 			$(wildcard drivers/src/*.c drivers/src/*.cpp)
 FORMAT_SRCS := $(CXX_SOURCES) \
-			$(wildcard drivers/inc/*.h drivers/inc/*.hpp)
-TEST_DIRS := $(wildcard tests/*)
-TEST_BIN := $(addprefix $(BUILD)/,$(notdir $(TEST_DIRS)))
+			$(wildcard drivers/inc/*.h drivers/inc/*.hpp test/unit/*.cpp)
 ASMS     := startup_stm32l475vgtx.s
 LDSCRIPT := linker/STM32L475VGTX_FLASH.ld
+TEST_DIR := test/unit
+TEST_SRC := $(wildcard $(TEST_DIR)/test_*.cpp)
+TEST_BIN := $(BUILD)/test_$(TEST)
+TEST_CXX := g++
+TEST_CXXFLAGS := -std=c++17 -Wall -Wextra -g \
+                 -I. -ICMSIS/core \
+                 -ICMSIS/device/Include \
+                 -Idrivers/inc
+TEST_LDFLAGS := -lgtest_main -lgtest -pthread
 
 vpath %.c   CMSIS/device/Source
 vpath %.s   startup
@@ -93,15 +101,33 @@ format:
 format-check:
 	$(FORMAT) --dry-run --Werror $(FORMAT_SRCS)
 
-test: $(TEST_BIN)
-	@echo "Running tests..."
+test: check-tests
+	@echo "Running test $(TEST)..."
+	@mkdir -p $(BUILD)
+	$(TEST_CXX) $(TEST_CXXFLAGS) \
+		$(TEST_DIR)/test_$(TEST).cpp \
+		drivers/src/$(TEST).cpp \
+		-o $(TEST_BIN) \
+		$(TEST_LDFLAGS)
+	./$(TEST_BIN)
+
+check-tests:
+ifeq ($(strip $(TEST)),)
+	$(error TEST is required, choose from: $(VALID_TESTS))
+endif
+ifneq ($(words $(TEST)),1)
+	$(error Only one TEST may be selected)
+endif
+ifeq ($(filter $(VALID_TESTS),$(TEST)),)
+	$(error Invalid TEST '$(TEST)', choose from: $(VALID_TESTS))
+endif
 
 clean:
 	rm -rf $(BUILD)
 
 -include $(OBJS:.o=.d)
 
-.PHONY: all build flash clean tidy format format-check test
+.PHONY: all build flash clean tidy format format-check test check-tests
 
 .DELETE_ON_ERROR:
 
