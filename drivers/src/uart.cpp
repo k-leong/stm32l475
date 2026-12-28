@@ -1,5 +1,19 @@
 #include "uart.hpp"
 
+namespace {
+  // Each pin has 2 bits for mode
+  constexpr uint8_t modeBits = 2;
+  // Each pin has 4 bits for alternate function
+  constexpr uint8_t alternateFunctionBits = 4;
+  // High and Low pin numbers for GPIO ports
+  constexpr uint8_t lowPinStart  = 0;
+  constexpr uint8_t lowPinEnd    = 7;
+  constexpr uint8_t highPinStart = 8;
+  constexpr uint8_t highPinEnd   = 15;
+
+  constexpr uint32_t fieldMask(uint8_t width) { return (1U << width) - 1U; }
+} // namespace
+
 Uart::Uart(USART_TypeDef *usart, Pins pins) : m_usart(usart), m_pins(pins) {}
 
 bool Uart::init(std::uint32_t baud) {
@@ -30,7 +44,7 @@ bool Uart::init(std::uint32_t baud) {
 }
 
 void Uart::putChar(char character) {
-  while (!(USART1->ISR & USART_ISR_TXE)) {
+  while (!((USART1->ISR & USART_ISR_TXE) == 1U)) {
   }
   USART1->TDR = static_cast<std::uint8_t>(character);
 }
@@ -47,9 +61,10 @@ char Uart::getChar() {
 }
 
 void Uart::print(const char *str) {
-  while (*str) {
-    if (*str == '\n')
+  while (*str != 0U) {
+    if (*str == '\n') {
       putChar('\r');
+    }
     putChar(*str++);
   }
 }
@@ -71,41 +86,41 @@ bool Uart::rxAvailable() const { return true; }
 
 void Uart::write(const char *data, size_t length) {}
 
-bool Uart::setPinMode(Pin tx, Pin rx) {
+bool Uart::setPinMode(Pin txPin, Pin rxPin) {
   // Set the mode of the TX and RX pins to alternate function
-  tx.port->MODER &= ~((fieldMask(modeBits) << (tx.pinNumber * modeBits)));
-  tx.port->MODER |= ((modeBits << (tx.pinNumber * modeBits)));
-  rx.port->MODER &= ~((fieldMask(modeBits) << (rx.pinNumber * modeBits)));
-  rx.port->MODER |= ((modeBits << (rx.pinNumber * modeBits)));
+  txPin.port->MODER &= ~((fieldMask(modeBits) << (txPin.pinNumber * modeBits)));
+  txPin.port->MODER |= ((modeBits << (txPin.pinNumber * modeBits)));
+  rxPin.port->MODER &= ~((fieldMask(modeBits) << (rxPin.pinNumber * modeBits)));
+  rxPin.port->MODER |= ((modeBits << (rxPin.pinNumber * modeBits)));
 
   // Set the alternate function for the TX and RX pins
-  if (tx.pinNumber <= lowPinEnd && tx.pinNumber >= lowPinStart) {
-    tx.port->AFR[0] &= ~((fieldMask(alternateFunctionBits)
-                          << (tx.pinNumber * alternateFunctionBits)));
-    tx.port->AFR[0] |= ((static_cast<std::uint8_t>(tx.alternateFunction)
-                         << (tx.pinNumber * alternateFunctionBits)));
-  } else if (tx.pinNumber <= highPinEnd && tx.pinNumber >= highPinStart) {
-    tx.port->AFR[1] &=
+  if (txPin.pinNumber <= lowPinEnd && txPin.pinNumber >= lowPinStart) {
+    txPin.port->AFR[0] &= ~((fieldMask(alternateFunctionBits)
+                             << (txPin.pinNumber * alternateFunctionBits)));
+    txPin.port->AFR[0] |= ((static_cast<std::uint8_t>(txPin.alternateFunction)
+                            << (txPin.pinNumber * alternateFunctionBits)));
+  } else if (txPin.pinNumber <= highPinEnd && txPin.pinNumber >= highPinStart) {
+    txPin.port->AFR[1] &=
         ~((fieldMask(alternateFunctionBits)
-           << ((tx.pinNumber - highPinStart) * alternateFunctionBits)));
-    tx.port->AFR[1] |=
-        ((static_cast<std::uint8_t>(tx.alternateFunction)
-          << ((tx.pinNumber - highPinStart) * alternateFunctionBits)));
+           << ((txPin.pinNumber - highPinStart) * alternateFunctionBits)));
+    txPin.port->AFR[1] |=
+        ((static_cast<std::uint8_t>(txPin.alternateFunction)
+          << ((txPin.pinNumber - highPinStart) * alternateFunctionBits)));
   } else {
     return false;
   }
-  if (rx.pinNumber <= lowPinEnd && rx.pinNumber >= lowPinStart) {
-    rx.port->AFR[0] &= ~((fieldMask(alternateFunctionBits)
-                          << (rx.pinNumber * alternateFunctionBits)));
-    rx.port->AFR[0] |= ((static_cast<std::uint8_t>(rx.alternateFunction)
-                         << (rx.pinNumber * alternateFunctionBits)));
-  } else if (rx.pinNumber <= highPinEnd && rx.pinNumber >= highPinStart) {
-    rx.port->AFR[1] &=
+  if (rxPin.pinNumber <= lowPinEnd && rxPin.pinNumber >= lowPinStart) {
+    rxPin.port->AFR[0] &= ~((fieldMask(alternateFunctionBits)
+                             << (rxPin.pinNumber * alternateFunctionBits)));
+    rxPin.port->AFR[0] |= ((static_cast<std::uint8_t>(rxPin.alternateFunction)
+                            << (rxPin.pinNumber * alternateFunctionBits)));
+  } else if (rxPin.pinNumber <= highPinEnd && rxPin.pinNumber >= highPinStart) {
+    rxPin.port->AFR[1] &=
         ~((fieldMask(alternateFunctionBits)
-           << ((rx.pinNumber - highPinStart) * alternateFunctionBits)));
-    rx.port->AFR[1] |=
-        ((static_cast<std::uint8_t>(rx.alternateFunction)
-          << ((rx.pinNumber - highPinStart) * alternateFunctionBits)));
+           << ((rxPin.pinNumber - highPinStart) * alternateFunctionBits)));
+    rxPin.port->AFR[1] |=
+        ((static_cast<std::uint8_t>(rxPin.alternateFunction)
+          << ((rxPin.pinNumber - highPinStart) * alternateFunctionBits)));
   } else {
     return false;
   }

@@ -5,8 +5,9 @@ namespace {
   void enableMSI() {
     RCC->CR &= ~RCC_CR_MSION_Msk; // clear MSI enable bit
     RCC->CR |= RCC_CR_MSION;      // enable MSI
-    while (!(RCC->CR & RCC_CR_MSIRDY))
-      ; // wait for MSI ready
+    while (!((RCC->CR & RCC_CR_MSIRDY) == 1U)) {
+      // Wait for MSI to be ready
+    }
   }
   void configureMSI() {
     RCC->CR &= ~RCC_CR_MSIRANGE_Msk; // clear MSI range bits
@@ -80,6 +81,13 @@ namespace rcc {
       RCC->AHB2ENR |= RCC_AHB2ENR_GPIODEN;
       RCC->APB1ENR1 |= RCC_APB1ENR1_USART3EN;
       break;
+    case Peripheral::i2c1:
+    case Peripheral::i2c2:
+    case Peripheral::i2c3:
+    case Peripheral::spi1:
+    case Peripheral::spi2:
+    case Peripheral::spi3:
+      break;
     default:
       return false;
     }
@@ -125,27 +133,38 @@ namespace rcc {
       RCC->APB1ENR1 &= ~RCC_APB1ENR1_USART3EN;
       RCC->APB1RSTR1 |= RCC_APB1RSTR1_USART3RST;
       break;
+    case Peripheral::i2c1:
+    case Peripheral::i2c2:
+    case Peripheral::i2c3:
+    case Peripheral::spi1:
+    case Peripheral::spi2:
+    case Peripheral::spi3:
+      break;
     }
     return true;
   }
 
-  bool rcc::enablePeripheralClock(USART_TypeDef *usart) {
+  bool enablePeripheralClock(USART_TypeDef *usart) {
     if (usart == USART1) {
       return enablePeripheralClock(Peripheral::usart1);
-    } else if (usart == USART2) {
+    }
+    if (usart == USART2) {
       return enablePeripheralClock(Peripheral::usart2);
-    } else if (usart == USART3) {
+    }
+    if (usart == USART3) {
       return enablePeripheralClock(Peripheral::usart3);
     }
     return false;
   }
 
-  bool rcc::enablePeripheralClock(I2C_TypeDef *i2c) {
+  bool enablePeripheralClock(I2C_TypeDef *i2c) {
     if (i2c == I2C1) {
       return enablePeripheralClock(Peripheral::i2c1);
-    } else if (i2c == I2C2) {
+    }
+    if (i2c == I2C2) {
       return enablePeripheralClock(Peripheral::i2c2);
-    } else if (i2c == I2C3) {
+    }
+    if (i2c == I2C3) {
       return enablePeripheralClock(Peripheral::i2c3);
     }
     return false;

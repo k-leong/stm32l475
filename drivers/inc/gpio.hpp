@@ -2,21 +2,6 @@
 
 #include "stm32l475xx.h"
 
-namespace {
-  // Each pin has 2 bits for mode
-  constexpr uint8_t modeBits = 2;
-  // Each pin has 1 bit for output type
-  constexpr uint8_t outputTypeBits = 1;
-  // Each pin has 2 bits for output speed
-  constexpr uint8_t outputSpeedBits = 2;
-  // Each pin has 2 bits for pull-up/pull-down
-  constexpr uint8_t pullBits = 2;
-  // Each pin has 4 bits for alternate function
-  constexpr uint8_t alternateFunctionBits = 4;
-
-  constexpr uint32_t fieldMask(uint8_t width) { return (1U << width) - 1U; }
-} // namespace
-
 class Gpio {
   public:
     enum class Mode : uint8_t {

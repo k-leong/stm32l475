@@ -14,13 +14,15 @@ FORMAT_SRCS := $(CXX_SOURCES) \
 			$(wildcard drivers/inc/*.h drivers/inc/*.hpp test/unit/*.cpp)
 ASMS     := startup_stm32l475vgtx.s
 LDSCRIPT := linker/STM32L475VGTX_FLASH.ld
+
+# Test configuration
 TEST_DIR := test/unit
 TEST_SRC := $(wildcard $(TEST_DIR)/test_*.cpp)
 TEST_BIN := $(BUILD)/test_$(TEST)
 TEST_CXX := g++
 TEST_CXXFLAGS := -std=c++17 -Wall -Wextra -g \
-                 -I. -ICMSIS/core \
-                 -ICMSIS/device/Include \
+                 -I. -isystem CMSIS/core \
+                 -isystem CMSIS/device/Include \
                  -Idrivers/inc
 TEST_LDFLAGS := -lgtest_main -lgtest -pthread
 
@@ -32,6 +34,13 @@ INCLUDES := -I. \
             -ICMSIS/core \
             -ICMSIS/device/Include \
 			-Idrivers/inc
+
+# -isystem for CMSIS keeps vendor warnings out of the results
+TIDY_COMMON_FLAGS := -DSTM32L475xx \
+    -I. -Idrivers/inc \
+    -isystem CMSIS/core -isystem CMSIS/device/Include
+TIDY_FLAGS := --target=arm-none-eabi $(CPU) $(TIDY_COMMON_FLAGS)
+TIDY_TEST_FLAGS := $(TIDY_COMMON_FLAGS) -pthread
 
 CC      := arm-none-eabi-gcc
 CXX     := arm-none-eabi-g++
@@ -53,11 +62,6 @@ OBJS := $(addprefix $(BUILD)/,$(CSRCS:.c=.o) $(CXXSRCS:.cpp=.o) $(ASMS:.s=.o))
 # Ask GCC where its system headers are ($1 = c or c++)
 gcc_isystem = $(shell $(CXX) $(CPU) -E -x $1 - -v </dev/null 2>&1 | \
     sed -n '/include <\.\.\.>/,/End of search/p' | sed '1d;$$d;s/^ */-isystem /')
-
-# -isystem for CMSIS keeps vendor warnings out of the results
-TIDY_FLAGS = --target=arm-none-eabi $(CPU) -DSTM32L475xx \
-             -I. -Idrivers/inc \
-             -isystem CMSIS/core -isystem CMSIS/device/Include
 
 build: all
 
@@ -87,11 +91,21 @@ flash: $(BUILD)/$(TARGET).elf
 	openocd -f interface/stlink.cfg -f target/stm32l4x.cfg \
 	        -c "program $< verify reset exit"
 
-tidy:
-	$(TIDY) $(filter %.cpp,$(CXX_SOURCES)) -- -x c++ -std=c++17 \
-	    -fno-exceptions -fno-rtti $(TIDY_FLAGS) $(call gcc_isystem,c++)
-	$(if $(filter %.c,$(CXX_SOURCES)),$(TIDY) $(filter %.c,$(CXX_SOURCES)) -- \
+tidy: tidy-firmware tidy-test
+
+tidy-firmware:
+	$(TIDY) $(filter %.cpp,$(CXX_SOURCES)) -- \
+	    -x c++ -std=c++17 \
+	    -fno-exceptions -fno-rtti \
+	    $(TIDY_FLAGS) $(call gcc_isystem,c++)
+	$(if $(filter %.c,$(CXX_SOURCES)),$(TIDY) \
+	    $(filter %.c,$(CXX_SOURCES)) -- \
 	    -x c $(TIDY_FLAGS) $(call gcc_isystem,c))
+
+tidy-test:
+	$(TIDY) $(TEST_SRC) -- \
+	    -x c++ -std=c++17 \
+	    $(TIDY_TEST_FLAGS)
 
 # Actually format files
 format:
@@ -127,7 +141,7 @@ clean:
 
 -include $(OBJS:.o=.d)
 
-.PHONY: all build flash clean tidy format format-check test check-tests
+.PHONY: all build flash clean tidy tidy-firmware tidy-test format format-check test check-tests
 
 .DELETE_ON_ERROR:
 
