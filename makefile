@@ -11,12 +11,12 @@ CXX_SOURCES := \
 			src/main.cpp \
 			$(wildcard drivers/src/*.c drivers/src/*.cpp)
 FORMAT_SRCS := $(CXX_SOURCES) \
-			$(wildcard drivers/inc/*.h drivers/inc/*.hpp test/unit/*.cpp)
+			$(filter-out test/mock_%.cpp, $(wildcard drivers/inc/*.h drivers/inc/*.hpp test/*.cpp))
 ASMS     := startup_stm32l475vgtx.s
 LDSCRIPT := linker/STM32L475VGTX_FLASH.ld
 
 # Test configuration
-TEST_DIR := test/unit
+TEST_DIR := test
 TEST_SRC := $(wildcard $(TEST_DIR)/test_*.cpp)
 TEST_BIN := $(BUILD)/test_$(TEST)
 TEST_CXX := g++
@@ -25,6 +25,7 @@ TEST_CXXFLAGS := -std=c++17 -Wall -Wextra -g \
                  -isystem CMSIS/device/Include \
                  -Idrivers/inc
 TEST_LDFLAGS := -lgtest_main -lgtest -pthread
+TEST_MOCKS := $(wildcard test/mock_*.cpp)
 
 vpath %.c   CMSIS/device/Source
 vpath %.s   startup
@@ -121,6 +122,7 @@ test: check-tests
 	$(TEST_CXX) $(TEST_CXXFLAGS) \
 		$(TEST_DIR)/test_$(TEST).cpp \
 		drivers/src/$(TEST).cpp \
+		$(TEST_MOCKS) \
 		-o $(TEST_BIN) \
 		$(TEST_LDFLAGS)
 	./$(TEST_BIN)

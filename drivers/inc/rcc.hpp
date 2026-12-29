@@ -24,6 +24,7 @@ namespace rcc {
     spi3,
   };
   void initMSI();
+  void setRegisters(RCC_TypeDef *instance);
   uint32_t getSystemClockFrequency();
   uint32_t getPeripheralClockFrequency(Peripheral peripheral);
   bool enablePeripheralClock(Peripheral peripheral);

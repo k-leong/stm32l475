@@ -22,9 +22,9 @@ class Uart {
     };
     Uart(USART_TypeDef *usart, Pins pins);
     bool init(std::uint32_t baud = UART_BAUDRATE);
-    static void putChar(char character);
-    static char getChar();
-    static void print(const char *str);
+    void putChar(char character);
+    char getChar();
+    void print(const char *str);
     bool rxAvailable() const;
     void write(const char *data, size_t length);
 
