@@ -31,6 +31,19 @@ namespace {
       // wait for MSI to be system clock
     }
   }
+  uint32_t getCoreClockFrequency() { return SystemCoreClock; }
+  uint32_t getAPB1ClockFrequency() {
+    const uint32_t prescaler =
+        (registers->CFGR & RCC_CFGR_PPRE1_Msk) >> RCC_CFGR_PPRE1_Pos;
+
+    return getCoreClockFrequency() >> APBPrescTable[prescaler];
+  }
+  uint32_t getAPB2ClockFrequency() {
+    const uint32_t prescaler =
+        (registers->CFGR & RCC_CFGR_PPRE2_Msk) >> RCC_CFGR_PPRE2_Pos;
+
+    return getCoreClockFrequency() >> APBPrescTable[prescaler];
+  }
 } // namespace
 
 namespace rcc {
@@ -40,14 +53,33 @@ namespace rcc {
     enableMSI();
     configurePrescalers();
     selectSystemClock();
-    
+
     // update the system core clock variable after selecting the system clock
-    SystemCoreClockUpdate(); 
+    SystemCoreClockUpdate();
   }
-  uint32_t getSystemClockFrequency() {
-    return SystemCoreClock; // return the system clock frequency
+  // return the system clock frequency
+  uint32_t getSystemClockFrequency() { return SystemCoreClock; }
+  uint32_t getPeripheralClockFrequency(Peripheral peripheral) {
+    switch (peripheral) {
+    case Peripheral::gpioA:
+    case Peripheral::gpioB:
+    case Peripheral::gpioC:
+    case Peripheral::gpioD:
+    case Peripheral::gpioE:
+    case Peripheral::gpioH:
+      return getCoreClockFrequency();
+    case Peripheral::usart2:
+    case Peripheral::usart3:
+    case Peripheral::i2c1:
+    case Peripheral::i2c2:
+    case Peripheral::i2c3:
+      return getAPB1ClockFrequency();
+    case Peripheral::usart1:
+      return getAPB2ClockFrequency();
+    default:
+      return 0;
+    }
   }
-  uint32_t getPeripheralClockFrequency(Peripheral peripheral) { return 0; }
   bool enablePeripheralClock(Peripheral peripheral) {
     // Enable the peripheral clock
     switch (peripheral) {
@@ -87,8 +119,20 @@ namespace rcc {
       registers->APB1ENR1 |= RCC_APB1ENR1_USART3EN;
       break;
     case Peripheral::i2c1:
+      registers->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
+      registers->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
+      registers->APB1ENR1 |= RCC_APB1ENR1_I2C1EN;
+      break;
     case Peripheral::i2c2:
+      registers->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
+      registers->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
+      registers->APB1ENR1 |= RCC_APB1ENR1_I2C2EN;
+      break;
     case Peripheral::i2c3:
+      registers->AHB2ENR |= RCC_AHB2ENR_GPIOAEN;
+      registers->AHB2ENR |= RCC_AHB2ENR_GPIOCEN;
+      registers->APB1ENR1 |= RCC_APB1ENR1_I2C3EN;
+      break;
     case Peripheral::spi1:
     case Peripheral::spi2:
     case Peripheral::spi3:
@@ -139,12 +183,23 @@ namespace rcc {
       registers->APB1RSTR1 |= RCC_APB1RSTR1_USART3RST;
       break;
     case Peripheral::i2c1:
+      registers->APB1ENR1 &= ~RCC_APB1ENR1_I2C1EN;
+      registers->APB1RSTR1 |= RCC_APB1RSTR1_I2C1RST;
+      break;
     case Peripheral::i2c2:
+      registers->APB1ENR1 &= ~RCC_APB1ENR1_I2C2EN;
+      registers->APB1RSTR1 |= RCC_APB1RSTR1_I2C2RST;
+      break;
     case Peripheral::i2c3:
+      registers->APB1ENR1 &= ~RCC_APB1ENR1_I2C3EN;
+      registers->APB1RSTR1 |= RCC_APB1RSTR1_I2C3RST;
+      break;
     case Peripheral::spi1:
     case Peripheral::spi2:
     case Peripheral::spi3:
       break;
+    default:
+      return false;
     }
     return true;
   }

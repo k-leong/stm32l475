@@ -33,4 +33,6 @@ class Uart {
     Pins m_pins;
     bool isValidPinMapping(Pins pins) const;
     bool setPinMode(Pin txPin, Pin rxPin);
+    bool setBaudRate(std::uint32_t baud);
+    bool enableUart();
 };

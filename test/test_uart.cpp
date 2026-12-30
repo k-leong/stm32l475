@@ -7,14 +7,14 @@ class UartTest : public ::testing::Test {
   protected:
     static constexpr uint8_t txPinNumber = 2;
     static constexpr uint8_t rxPinNumber = 3;
-    USART_TypeDef fakeUsart{};
-    GPIO_TypeDef fakeGpio{};
+    USART_TypeDef mockUsart{};
+    GPIO_TypeDef mockGpio{};
     Uart *uart = nullptr;
-    Uart::Pin txPin{&fakeGpio, txPinNumber, Gpio::AlternateFunction::af7};
-    Uart::Pin rxPin{&fakeGpio, rxPinNumber, Gpio::AlternateFunction::af7};
+    Uart::Pin txPin{&mockGpio, txPinNumber, Gpio::AlternateFunction::af7};
+    Uart::Pin rxPin{&mockGpio, rxPinNumber, Gpio::AlternateFunction::af7};
     void SetUp() override {
       // Initialize USART here if needed
-      uart = new Uart(&fakeUsart, {txPin, rxPin});
+      uart = new Uart(&mockUsart, {txPin, rxPin});
     }
 
     void TearDown() override {

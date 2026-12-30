@@ -35,27 +35,32 @@ bool Uart::init(std::uint32_t baud) {
   // GPIOB->MODER |= ((2U << (6 * 2)) | (2U << (7 * 2)));
   // GPIOB->AFR[0] &= ~((0xFU << (6 * 4)) | (0xFU << (7 * 4)));
   // GPIOB->AFR[0] |= ((7U << (6 * 4)) | (7U << (7 * 4)));
-
-  USART1->BRR = SystemCoreClock / baud; // OVER8 = 0
-  USART1->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE;
+  if (!setBaudRate(baud)) {
+    // Failed to set the baud rate for this UART instance
+    return initialized;
+  }
+  if (!enableUart()) {
+    // Failed to enable the UART instance
+    return initialized;
+  }
 
   initialized = true;
   return initialized;
 }
 
 void Uart::putChar(char character) {
-  while (!((USART1->ISR & USART_ISR_TXE) == 1U)) {
+  while (!((m_usart->ISR & USART_ISR_TXE) == 1U)) {
   }
-  USART1->TDR = static_cast<std::uint8_t>(character);
+  m_usart->TDR = static_cast<std::uint8_t>(character);
 }
 
 char Uart::getChar() {
   for (;;) {
-    if (USART1->ISR & USART_ISR_ORE) {
-      USART1->ICR = USART_ICR_ORECF; // clear overrun so RX keeps working
+    if (m_usart->ISR & USART_ISR_ORE) {
+      m_usart->ICR = USART_ICR_ORECF; // clear overrun so RX keeps working
     }
-    if (USART1->ISR & USART_ISR_RXNE) {
-      return static_cast<char>(USART1->RDR);
+    if (m_usart->ISR & USART_ISR_RXNE) {
+      return static_cast<char>(m_usart->RDR);
     }
   }
 }
@@ -124,5 +129,23 @@ bool Uart::setPinMode(Pin txPin, Pin rxPin) {
   } else {
     return false;
   }
+  return true;
+}
+
+bool Uart::setBaudRate(std::uint32_t baud) {
+  // Calculate the baud rate based on the system clock frequency
+  // const std::uint32_t systemClockFrequency = rcc::getSystemClockFrequency();
+  // const std::uint32_t clockDivisor = systemClockFrequency / baud;
+  // if (clockDivisor == 0) {
+  //   return false;
+  // }
+  // m_usart->BRR = clockDivisor;
+  // return true;
+  m_usart->BRR = SystemCoreClock / baud;
+  return true;
+}
+
+bool Uart::enableUart() {
+  m_usart->CR1 |= USART_CR1_UE | USART_CR1_TE | USART_CR1_RE;
   return true;
 }
