@@ -68,7 +68,9 @@ namespace pin_mapping {
     LPUART1_RTS_DE,
 
     CAN1_RX,
-    CAN1_TX
+    CAN1_TX,
+
+    INVALID
   };
 
   struct Entry {

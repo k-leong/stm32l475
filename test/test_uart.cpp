@@ -1,4 +1,3 @@
-#include "gpio.hpp"
 #include "stm32l475xx.h"
 #include "uart.hpp"
 #include <gtest/gtest.h>
@@ -23,3 +22,61 @@ class UartTest : public ::testing::Test {
       uart = nullptr;
     }
 };
+
+TEST_F(UartTest, putChar) {
+  uart->putChar('A');
+  EXPECT_EQ(mockUsart.TDR, 'A');
+}
+
+TEST_F(UartTest, getChar) {
+  mockUsart.RDR = 'B';
+  mockUsart.ICR |= USART_ICR_ORECF;
+  mockUsart.ISR |= USART_ISR_RXNE;
+  EXPECT_EQ(uart->getChar(), 'B');
+}
+
+TEST_F(UartTest, printString) {
+  const char *str = "Hello";
+  mockUsart.ICR |= USART_ICR_ORECF;
+  mockUsart.ISR |= USART_ISR_RXNE;
+
+  uart->print(str);
+  EXPECT_EQ(mockUsart.TDR, str[strlen(str) - 1U]);
+}
+
+TEST_F(UartTest, printSingleChar) {
+  const char *str = "A";
+  mockUsart.ICR |= USART_ICR_ORECF;
+  mockUsart.ISR |= USART_ISR_RXNE;
+
+  uart->print(str);
+  EXPECT_EQ(mockUsart.TDR, str[strlen(str) - 1U]);
+}
+
+TEST_F(UartTest, printEmptyString) {
+  const char *str = "";
+  mockUsart.ICR |= USART_ICR_ORECF;
+  mockUsart.ISR |= USART_ISR_RXNE;
+
+  uart->print(str);
+  EXPECT_EQ(mockUsart.TDR, str[strlen(str) - 1U]);
+}
+
+TEST_F(UartTest, isRxReady) {
+  mockUsart.ISR |= USART_ISR_RXNE;
+  EXPECT_TRUE(uart->rxAvailable());
+}
+
+TEST_F(UartTest, isRxNotReady) {
+  mockUsart.ISR &= ~USART_ISR_RXNE;
+  EXPECT_FALSE(uart->rxAvailable());
+}
+
+TEST_F(UartTest, writeString) {
+  const char *str = "Hello";
+  mockUsart.ICR |= USART_ICR_ORECF;
+  mockUsart.ISR |= USART_ISR_RXNE;
+
+  uart->write(str, strlen(str));
+  EXPECT_EQ(mockUsart.TDR, str[strlen(str) - 1U]);
+}

@@ -7,10 +7,9 @@
 #include <cstddef>
 #include <cstdint>
 
-#define UART_BAUDRATE 115200
-
 class Uart {
   public:
+    static constexpr std::uint32_t defaultBaudRate = 115200;
     struct Pin {
         GPIO_TypeDef *port;
         uint8_t pinNumber;
@@ -20,8 +19,16 @@ class Uart {
         Pin tx;
         Pin rx;
     };
+    enum class InitStatus {
+      success,
+      invalidPinMapping,
+      clockEnableFailed,
+      pinConfigurationFailed,
+      invalidBaudRate,
+      uartEnableFailed
+    };
     Uart(USART_TypeDef *usart, Pins pins);
-    bool init(std::uint32_t baud = UART_BAUDRATE);
+    InitStatus init(std::uint32_t baud = defaultBaudRate);
     void putChar(char character);
     char getChar();
     void print(const char *str);
@@ -31,8 +38,10 @@ class Uart {
   private:
     USART_TypeDef *m_usart;
     Pins m_pins;
-    bool isValidPinMapping(Pins pins) const;
-    bool setPinMode(Pin txPin, Pin rxPin);
+    static bool isValidPinMapping(USART_TypeDef *usart, Pins pins);
+    static bool setPinMode(Pin txPin, Pin rxPin);
     bool setBaudRate(std::uint32_t baud);
+    static pin_mapping::Signal getTxSignal(USART_TypeDef *usart);
+    static pin_mapping::Signal getRxSignal(USART_TypeDef *usart);
     bool enableUart();
 };

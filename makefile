@@ -24,7 +24,7 @@ TEST_CXXFLAGS := -std=c++17 -Wall -Wextra -g \
                  -I. -isystem CMSIS/core \
                  -isystem CMSIS/device/Include \
                  -Idrivers/inc
-TEST_LDFLAGS := -lgtest_main -lgtest -pthread
+TEST_LDFLAGS := -lgtest_main -lgtest -lgmock -pthread
 TEST_MOCKS := $(wildcard test/mock_*.cpp)
 
 vpath %.c   CMSIS/device/Source
@@ -121,7 +121,7 @@ test: check-tests
 	@mkdir -p $(BUILD)
 	$(TEST_CXX) $(TEST_CXXFLAGS) \
 		$(TEST_DIR)/test_$(TEST).cpp \
-		drivers/src/$(TEST).cpp \
+		drivers/src/*.cpp \
 		$(TEST_MOCKS) \
 		-o $(TEST_BIN) \
 		$(TEST_LDFLAGS)
